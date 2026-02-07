@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forecast Studio • SARIMA / SARIMAX</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="bg"></div>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">⚡</div>
+        <div>
+          <h1>Forecast Studio</h1>
+          <p class="muted">Upload any time-series CSV → get <b>many plots</b> + <b>SARIMA/SARIMAX</b> forecast.</p>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">Auto date/target</span>
+        <span class="chip">Auto exog</span>
+        <span class="chip">Confidence intervals</span>
+        <span class="chip">Residual diagnostics</span>
+      </div>
+    </header>
+
+    <section class="grid2">
+      <div class="card big">
+        <h2>What your CSV needs</h2>
+        <ul class="bullets">
+          <li><b>Date</b> column (Date/Datetime/Month/ds)</li>
+          <li><b>Numeric target</b> (Consumption/Demand/Load/Value or first numeric)</li>
+          <li>Extra numeric columns become <b>exogenous variables</b> (Temperature, Holiday, etc.)</li>
+          <li>Minimum <b>24 monthly rows</b> (2 years)</li>
+        </ul>
+
+        <div class="tip">
+          <b>Note:</b> If your data is daily, the app will auto-resample to monthly mean.
+        </div>
+
+        <div class="sample">
+          <div class="sampleTitle">Try sample dataset</div>
+          <div class="muted small">Use <code>sample_electricity.csv</code> inside the zip.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Upload CSV</h2>
+
+        {% if error %}
+          <div class="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="form">
+          <label class="drop">
+            <input type="file" name="dataset" accept=".csv" required />
+            <div class="dropInner">
+              <div class="dropIcon">📄</div>
+              <div>
+                <div class="dropTitle">Drop CSV here</div>
+                <div class="dropSub muted">or click to choose file</div>
+                <div class="dropHint muted small">Any dataset works (as long as it has Date + numeric)</div>
+              </div>
+            </div>
+          </label>
+          <button class="btn" type="submit">Generate Forecast</button>
+        </form>
+
+        <div class="mini muted small">
+          <b>Output:</b> Trend, Decomposition, Seasonality, Correlation, Scatter, Forecast (CI), Residual ACF/PACF, QQ plot.
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer muted small">Built with Flask • Statsmodels • Matplotlib</footer>
+  </main>
+</body>
+</html>

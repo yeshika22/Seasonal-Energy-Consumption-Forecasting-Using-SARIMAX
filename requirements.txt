@@ -1,0 +1,6 @@
+flask
+pandas
+matplotlib
+statsmodels
+scikit-learn
+numpy

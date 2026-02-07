@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Results • Forecast Studio</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="bg"></div>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">📈</div>
+        <div>
+          <h1>Forecast Results</h1>
+          <p class="muted">Target: <b>{{ target_col }}</b> • Exog: <b>{{ ', '.join(out.exog_cols) if out.exog_cols else 'None' }}</b></p>
+        </div>
+      </div>
+      <a class="link" href="/">← Upload another dataset</a>
+    </header>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>Model Metrics</h2>
+        <div class="metrics">
+          <div class="metricBox">
+            <div class="metricTitle">SARIMA</div>
+            <div class="metricRow"><span>MAE</span><b>{{ '%.2f'|format(out.sarima_metrics.MAE) }}</b></div>
+            <div class="metricRow"><span>RMSE</span><b>{{ '%.2f'|format(out.sarima_metrics.RMSE) }}</b></div>
+            <div class="metricRow"><span>MAPE</span><b>{{ '%.2f'|format(out.sarima_metrics.MAPE) }}</b>%</div>
+          </div>
+
+          <div class="metricBox">
+            <div class="metricTitle">SARIMAX</div>
+            {% if out.sarimax_metrics %}
+              <div class="metricRow"><span>MAE</span><b>{{ '%.2f'|format(out.sarimax_metrics.MAE) }}</b></div>
+              <div class="metricRow"><span>RMSE</span><b>{{ '%.2f'|format(out.sarimax_metrics.RMSE) }}</b></div>
+              <div class="metricRow"><span>MAPE</span><b>{{ '%.2f'|format(out.sarimax_metrics.MAPE) }}</b>%</div>
+            {% else %}
+              <div class="muted small">No exogenous numeric columns detected → SARIMAX skipped.</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="tip">
+          <b>Ljung-Box p-value (lag 12):</b>
+          {% if out.lb_p == out.lb_p %}
+            {{ '%.4f'|format(out.lb_p) }}
+          {% else %}
+            N/A
+          {% endif %}
+          <div class="muted small">p &gt; 0.05 usually means residual autocorrelation is low (good).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Dataset Preview (last 12 rows)</h2>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                {% for k in preview[0].keys() %}
+                  <th>{{ k }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in preview %}
+                <tr>
+                  {% for v in r.values() %}
+                    <td>{{ v }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid3">
+      <div class="card">
+        <h2>Trend + Rolling Mean</h2>
+        <img src="{{ url_for('static', filename=out.plots.trend) }}" alt="trend">
+      </div>
+      <div class="card">
+        <h2>Seasonality by Month</h2>
+        <img src="{{ url_for('static', filename=out.plots.month_box) }}" alt="month box">
+      </div>
+      <div class="card">
+        <h2>Correlation</h2>
+        {% if out.plots.corr %}
+          <img src="{{ url_for('static', filename=out.plots.corr) }}" alt="corr">
+        {% else %}
+          <div class="muted small">Not enough numeric columns.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>Seasonal Decomposition</h2>
+        {% if out.plots.decomp %}
+          <img src="{{ url_for('static', filename=out.plots.decomp) }}" alt="decomp">
+        {% else %}
+          <div class="muted small">Decomposition not available.</div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Exogenous Scatter Plots</h2>
+        <div class="gallery2">
+          {% for i in range(1,5) %}
+            {% set key = 'scatter_' ~ i %}
+            {% if out.plots.get(key) %}
+              <img src="{{ url_for('static', filename=out.plots.get(key)) }}" alt="{{ key }}">
+            {% endif %}
+          {% endfor %}
+          {% if not out.plots.get('scatter_1') %}
+            <div class="muted small">No exogenous numeric columns → no scatter plots.</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>SARIMA Forecast (CI)</h2>
+        <img src="{{ url_for('static', filename=out.plots.sarima_fc) }}" alt="sarima forecast">
+      </div>
+      <div class="card">
+        <h2>SARIMAX Forecast (CI)</h2>
+        {% if out.plots.sarimax_fc %}
+          <img src="{{ url_for('static', filename=out.plots.sarimax_fc) }}" alt="sarimax forecast">
+        {% else %}
+          <div class="muted small">SARIMAX skipped (no exogenous variables).</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="grid3">
+      <div class="card">
+        <h2>Residuals Over Time</h2>
+        <img src="{{ url_for('static', filename=out.plots.resid_ts) }}" alt="resid ts">
+      </div>
+      <div class="card">
+        <h2>Residual Histogram</h2>
+        <img src="{{ url_for('static', filename=out.plots.resid_hist) }}" alt="resid hist">
+      </div>
+      <div class="card">
+        <h2>QQ Plot</h2>
+        {% if out.plots.qq %}
+          <img src="{{ url_for('static', filename=out.plots.qq) }}" alt="qq">
+        {% else %}
+          <div class="muted small">QQ plot not available.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>Residual ACF</h2>
+        <img src="{{ url_for('static', filename=out.plots.acf) }}" alt="acf">
+      </div>
+      <div class="card">
+        <h2>Residual PACF</h2>
+        <img src="{{ url_for('static', filename=out.plots.pacf) }}" alt="pacf">
+      </div>
+    </section>
+
+    <footer class="footer muted small">Tip: If your dataset is daily, it is auto-resampled monthly.</footer>
+  </main>
+</body>
+</html>
